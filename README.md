@@ -1,11 +1,11 @@
 # SIM / Registro
 
-Aplicación web adaptable para organizar tarjetas SIM por un ID permanente. La versión actual usa Firebase Authentication y Cloud Firestore cuando se completa la configuración del proyecto propietario.
+Aplicación web adaptable para organizar tarjetas SIM por un ID permanente. Usa Firebase Authentication y Cloud Firestore del proyecto propietario `sims-e427e`, una vez configurados esos servicios y publicadas las reglas de autorización.
 
 ## GitHub Pages
 
-El workflow en `.github/workflows/pages.yml` compila `main` y publica `dist` automáticamente en GitHub Pages. Para el repositorio `fatdar/sims`, la dirección esperada será `https://fatdar.github.io/sims/` una vez que GitHub Actions y Pages completen su primer despliegue.
+El workflow en `.github/workflows/pages.yml` compila `main` y publica `dist` automáticamente en GitHub Pages. Para el repositorio `fatdar/sims`, la dirección esperada es `https://fatdar.github.io/sims/` cuando GitHub Pages esté habilitado desde Settings → Pages con source **GitHub Actions**.
 
 ## Firebase
 
-Sigue `SETUP_FIREBASE.md`. Antes de añadir números reales, configura Firebase Authentication, Firestore y las reglas de autorización por UID. `src/firebase-config.js` contiene valores vacíos hasta conectar el proyecto Firebase del propietario. Nunca añadas un archivo de cuenta de servicio, una clave privada, contraseñas ni datos reales de SIM al repositorio.
+Sigue `SETUP_FIREBASE.md`. Antes de añadir números reales, activa correo/contraseña en Authentication, agrega `fatdar.github.io` a los dominios autorizados y configura las reglas de Firestore con los UID autorizados. La configuración web del proyecto está en `src/firebase-config.js` y es pública por diseño. Nunca añadas una clave de cuenta de servicio, una clave privada, contraseñas ni datos reales de SIM al repositorio.
