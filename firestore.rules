@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Reemplaza los UID de ejemplo con los UID autorizados desde Firebase Authentication.
+    // Nunca permitas acceso anónimo o a cualquier usuario autenticado sin lista de autorización.
+    function isAuthorized() {
+      return request.auth != null
+        && request.auth.uid in [
+          'REEMPLAZA_CON_UID_DEL_PROPIETARIO',
+          'REEMPLAZA_CON_UID_DE_OTRA_PERSONA_AUTORIZADA'
+        ];
+    }
+
+    function validSim(simId) {
+      return request.resource.data.keys().hasOnly([
+          'id', 'phone', 'status', 'location', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.id == simId
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.phone.size() <= 32
+        && request.resource.data.status in ['active', 'inactive']
+        && request.resource.data.location is string
+        && request.resource.data.location.size() <= 120
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /sims/{simId} {
+      allow read: if isAuthorized();
+      allow create: if isAuthorized() && validSim(simId);
+      allow update: if isAuthorized()
+        && request.resource.data.id == resource.data.id
+        && validSim(simId);
+      allow delete: if false;
+    }
+
+    match /meta/sequence {
+      allow read: if isAuthorized();
+      allow create, update: if isAuthorized()
+        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value is int
+        && request.resource.data.value >= 0
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+  }
+}
