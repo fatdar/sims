@@ -1,6 +1,6 @@
 # SIM / Registro
 
-Aplicación web adaptable para organizar tarjetas SIM por un ID permanente, buscar por ID o número y marcar manualmente cada SIM como disponible u ocupada, independientemente de si su línea está activa o inactiva. Usa Firebase Authentication y Cloud Firestore del proyecto propietario `sims-e427e`, una vez configurados esos servicios y publicadas las reglas de autorización.
+Aplicación web adaptable para organizar tarjetas SIM por un ID permanente, buscar por ID, número o ubicación y marcar manualmente cada SIM como disponible u ocupada, independientemente de si su línea está activa o inactiva. Permite guardar ubicación física y ubicación virtual opcional (servicio o uso asociado, nunca credenciales). Usa Firebase Authentication y Cloud Firestore del proyecto propietario `sims-e427e`, una vez configurados esos servicios y publicadas las reglas de autorización.
 
 ## GitHub Pages
 

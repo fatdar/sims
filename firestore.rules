@@ -13,7 +13,7 @@ service cloud.firestore {
 
     function validSim(simId) {
       return request.resource.data.keys().hasOnly([
-          'id', 'phone', 'status', 'availability', 'location', 'createdAt', 'updatedAt'
+          'id', 'phone', 'status', 'availability', 'location', 'virtualLocation', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.id == simId
         && request.resource.data.phone is string
@@ -24,6 +24,9 @@ service cloud.firestore {
           || request.resource.data.availability in ['available', 'busy'])
         && request.resource.data.location is string
         && request.resource.data.location.size() <= 120
+        && (!('virtualLocation' in request.resource.data)
+          || (request.resource.data.virtualLocation is string
+            && request.resource.data.virtualLocation.size() <= 120))
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
     }

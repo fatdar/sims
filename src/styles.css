@@ -58,6 +58,7 @@ h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.12; m
 .form-grid { display:grid; gap:15px; }
 .field { display:grid; gap:7px; }
 .field label { color:#b8c2cc; font-size:12px; font-weight:700; }
+.field-help { color:var(--muted); font-size:11px; line-height:1.5; }
 .field input,.field select,.searchbox input { width:100%; min-height:44px; padding:10px 12px; color:var(--text); background:#111820; border:1px solid var(--line); border-radius:9px; }
 .field input::placeholder,.searchbox input::placeholder { color:#687683; }
 .form-foot { margin:17px 0 0; text-align:center; color:var(--muted); font-size:12px; }
@@ -89,13 +90,14 @@ h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.12; m
 .search-icon { position:absolute; left:13px; top:12px; color:#8d9aa6; }
 .filter-select { min-height:42px; border-radius:9px; border:1px solid var(--line); padding:8px 32px 8px 11px; background:#121920; color:#c9d2da; font-size:12px; }
 .list-wrap { border:1px solid var(--line); border-top:0; background:#19222b; border-radius:0 0 14px 14px; overflow:hidden; }
-.list-head,.record-row { display:grid; grid-template-columns:100px minmax(180px,1fr) 130px minmax(160px,1fr) 92px; gap:14px; align-items:center; }
+.list-head,.record-row { display:grid; grid-template-columns:70px minmax(150px,1.05fr) 130px minmax(145px,1fr) minmax(145px,1fr) 82px; gap:12px; align-items:center; }
 .list-head { padding:12px 20px; border-bottom:1px solid var(--line); color:#8e9ba7; font:400 10px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
 .record-row { padding:15px 20px; border-bottom:1px solid #29343e; min-height:75px; }
 .record-row:last-child { border-bottom:0; }
 .record-id { font:500 14px var(--mono); color:var(--amber-bright); }
 .record-phone { font:500 13px var(--mono); letter-spacing:.01em; overflow-wrap:anywhere; }
-.record-location { color:#aeb9c3; font-size:12px; }
+.record-location,.record-virtual-location { color:#aeb9c3; font-size:12px; overflow-wrap:anywhere; }
+.record-virtual-location { color:#c1cbd4; }
 .record-state { display:grid; justify-items:start; gap:5px; }
 .line-status { color:var(--muted); font-size:10px; }
 .pill { display:inline-flex; align-items:center; gap:7px; width:max-content; border-radius:999px; padding:6px 9px; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
@@ -140,8 +142,11 @@ footer { margin-top:32px; padding-top:15px; border-top:1px solid #27323c; color:
   .record-id { grid-column:1; grid-row:1; }
   .record-row .record-phone { grid-column:1; grid-row:2; font-size:14px; }
   .record-row .record-location { grid-column:1; grid-row:3; }
+  .record-row .record-virtual-location { grid-column:1; grid-row:4; }
+  .record-row .record-location::before { content:'Físico: '; color:var(--muted); }
+  .record-row .record-virtual-location::before { content:'Virtual: '; color:var(--muted); }
   .record-row .record-state { grid-column:2; grid-row:1; justify-self:end; }
-  .record-row .row-action { grid-column:2; grid-row:2 / span 2; align-self:center; }
+  .record-row .row-action { grid-column:2; grid-row:2 / span 3; align-self:center; }
   .user-strip { align-items:flex-start; }
   .auth-wrap { margin:28px auto; }
   .auth-card { padding:23px; }
