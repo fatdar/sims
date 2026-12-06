@@ -80,6 +80,8 @@ h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.12; m
 .metric-label { color:var(--muted); font:400 10px var(--mono); text-transform:uppercase; letter-spacing:.11em; }
 .metric-value { display:block; margin-top:7px; font-size:27px; font-weight:800; letter-spacing:-.04em; }
 .metric-value.accent { color:var(--amber-bright); }
+.metric-value.available-value { color:#7bd1a9; }
+.metric-value.busy-value { color:#e7978e; }
 .toolbar { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px; border:1px solid var(--line); background:#19222b; border-radius:14px 14px 0 0; }
 .searchbox { position:relative; flex:1; max-width:450px; }
 .searchbox input { padding-left:38px; background:#121920; }
@@ -93,10 +95,12 @@ h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.12; m
 .record-id { font:500 14px var(--mono); color:var(--amber-bright); }
 .record-phone { font:500 13px var(--mono); letter-spacing:.01em; overflow-wrap:anywhere; }
 .record-location { color:#aeb9c3; font-size:12px; }
+.record-state { display:grid; justify-items:start; gap:5px; }
+.line-status { color:var(--muted); font-size:10px; }
 .pill { display:inline-flex; align-items:center; gap:7px; width:max-content; border-radius:999px; padding:6px 9px; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
 .pill::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
-.pill.active { color:#7bd1a9; background:#65c29a18; }
-.pill.inactive { color:#e7978e; background:#e4777018; }
+.pill.available { color:#7bd1a9; background:#65c29a18; }
+.pill.busy { color:#e7978e; background:#e4777018; }
 .row-action { text-align:right; }
 .empty { padding:52px 18px; text-align:center; }
 .empty-mark { width:48px; height:48px; margin:0 auto 16px; border:1px solid #394550; border-radius:14px; display:grid; place-items:center; color:var(--amber); font:500 14px var(--mono); }

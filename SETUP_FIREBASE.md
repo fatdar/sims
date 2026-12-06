@@ -16,7 +16,9 @@ Esta aplicación usa Firebase Authentication para iniciar sesión y Cloud Firest
 3. Pulsa **Publish** en la consola de reglas. Hasta que se autorice un UID, esa cuenta no podrá consultar los registros.
 4. No cambies las reglas a acceso público ni a “cualquier usuario autenticado”. Los registros contienen números telefónicos.
 
-El sitio solo guarda ID, número, estado activo/inactivo y ubicación física. No almacena PIN, PUK ni claves de la SIM. Los registros no se borran desde la interfaz para evitar que se reutilice un ID.
+Si ya habías publicado reglas antes de añadir la disponibilidad, vuelve a copiar la versión actual de `firestore.rules` desde el repositorio y pulsa **Publish** otra vez. La regla nueva admite el campo de disponibilidad (`available`/`busy`) sin abrir el acceso a usuarios no autorizados.
+
+El sitio guarda ID, número, disponibilidad (disponible/ocupada), estado de línea (activa/inactiva) y ubicación física. No almacena PIN, PUK, OTP ni claves de la SIM. La disponibilidad se cambia manualmente desde la ficha; no comprueba automáticamente si un número está en uso. Los registros no se borran desde la interfaz para evitar que se reutilice un ID.
 
 ## GitHub Pages
 

@@ -136,23 +136,24 @@ async function handlePasswordReset() {
 }
 
 function dashboard() {
-  const activeCount = records.filter((record) => record.status === 'active').length;
+  const availableCount = records.filter((record) => (record.availability || 'available') === 'available').length;
+  const busyCount = records.filter((record) => (record.availability || 'available') === 'busy').length;
   root.innerHTML = `
     <header class="topbar"><div class="brand"><div class="brand-mark">SIM</div><div class="brand-name">SIM <span>/ REGISTRO</span></div></div><div class="topbar-note"><span class="status-dot"></span> INVENTARIO PRIVADO · EN LÍNEA</div></header>
     <main>
       <section class="page-heading"><div><div class="eyebrow">Archivo nocturno · Tarjetas SIM</div><h1>Tu inventario, bajo control.</h1><p class="lead">Cada número en su lugar. Busca por ID, compara la etiqueta física y encuentra la SIM que necesitas.</p></div><div class="heading-actions"><button class="button button-quiet" id="export-csv" type="button">Exportar CSV</button><button class="button button-primary" id="add-record" type="button">＋ Registrar SIM</button></div></section>
       <section class="metrics" aria-label="Resumen del inventario">
-        <div class="metric"><span class="metric-label">Total registradas</span><strong class="metric-value">${records.length}</strong></div>
-        <div class="metric"><span class="metric-label">Activas</span><strong class="metric-value accent">${activeCount}</strong></div>
-        <div class="metric"><span class="metric-label">Inactivas</span><strong class="metric-value">${records.length - activeCount}</strong></div>
+        <div class="metric"><span class="metric-label">Total de SIM</span><strong class="metric-value">${records.length}</strong></div>
+        <div class="metric"><span class="metric-label">Disponibles</span><strong class="metric-value available-value">${availableCount}</strong></div>
+        <div class="metric"><span class="metric-label">Ocupadas</span><strong class="metric-value busy-value">${busyCount}</strong></div>
       </section>
       ${accessError ? `<div class="notice error uid-help" role="alert"><strong>La cuenta inició sesión, pero no tiene permiso para ver el inventario.</strong><br/>Copia este UID y pide al propietario que lo agregue a la lista permitida de <code>firestore.rules</code>: <code>${escapeHtml(auth.currentUser.uid)}</code><br/><button class="button button-small" style="margin-top:10px" id="copy-uid" type="button">Copiar UID</button></div>` : ''}
-      <section class="toolbar"><label class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar por ID o número…" autocomplete="off" aria-label="Buscar por ID o número" /></label><select class="filter-select" id="filter-status" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="active">Solo activas</option><option value="inactive">Solo inactivas</option></select></section>
-      <section class="list-wrap"><div class="list-head"><span>ID</span><span>Número</span><span>Estado</span><span>Ubicación física</span><span></span></div><div id="record-list" aria-live="polite"></div></section>
+      <section class="toolbar"><label class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar por ID o número…" autocomplete="off" aria-label="Buscar por ID o número" /></label><select class="filter-select" id="filter-availability" aria-label="Filtrar por disponibilidad"><option value="all">Todas las SIM</option><option value="available">Solo disponibles</option><option value="busy">Solo ocupadas</option></select></section>
+      <section class="list-wrap"><div class="list-head"><span>ID</span><span>Número</span><span>Disponibilidad</span><span>Ubicación física</span><span></span></div><div id="record-list" aria-live="polite"></div></section>
       <div class="user-strip"><span class="user-address">Sesión: ${escapeHtml(auth.currentUser.email || 'cuenta autorizada')}</span><button class="link-button" id="logout" type="button">Cerrar sesión</button></div>
       <footer><span>SIM / REGISTRO · Inventario privado</span><span>No se guardan PIN ni PUK</span></footer>
     </main>
-    <dialog class="dialog" id="record-dialog"><div class="dialog-inner"><div class="dialog-head"><div><div class="eyebrow" id="dialog-eyebrow">Nueva etiqueta</div><h2 id="dialog-title">Registrar una SIM</h2></div><button class="close-button" id="close-dialog" type="button" aria-label="Cerrar">×</button></div><form id="record-form"><div class="form-grid"><div class="field"><label for="phone">Número telefónico</label><input id="phone" name="phone" type="tel" maxlength="32" required placeholder="+57 310 333 0000" /></div><div class="field"><label for="status">Estado</label><select id="status" name="status"><option value="active">Activa</option><option value="inactive">Inactiva</option></select></div><div class="field"><label for="location">Ubicación física <span style="color:#8f9ba8;font-weight:400">· opcional</span></label><input id="location" name="location" maxlength="120" placeholder="Caja azul · cajón 2" /></div></div><div class="notice" id="next-id-note" style="margin-top:16px">El ID se asigna automáticamente y no se reutiliza.</div><div class="dialog-actions"><button class="button button-quiet" id="cancel-dialog" type="button">Cancelar</button><button class="button button-primary" id="save-record" type="submit">Guardar SIM</button></div></form></div></dialog>`;
+    <dialog class="dialog" id="record-dialog"><div class="dialog-inner"><div class="dialog-head"><div><div class="eyebrow" id="dialog-eyebrow">Nueva etiqueta</div><h2 id="dialog-title">Registrar una SIM</h2></div><button class="close-button" id="close-dialog" type="button" aria-label="Cerrar">×</button></div><form id="record-form"><div class="form-grid"><div class="field"><label for="phone">Número telefónico</label><input id="phone" name="phone" type="tel" maxlength="32" required placeholder="+57 310 333 0000" /></div><div class="field"><label for="availability">Disponibilidad</label><select id="availability" name="availability"><option value="available">Disponible</option><option value="busy">Ocupada</option></select></div><div class="field"><label for="status">Estado de la línea</label><select id="status" name="status"><option value="active">Activa</option><option value="inactive">Inactiva</option></select></div><div class="field"><label for="location">Ubicación física <span style="color:#8f9ba8;font-weight:400">· opcional</span></label><input id="location" name="location" maxlength="120" placeholder="Caja azul · cajón 2" /></div></div><div class="notice" id="next-id-note" style="margin-top:16px">El ID se asigna automáticamente y no se reutiliza.</div><div class="dialog-actions"><button class="button button-quiet" id="cancel-dialog" type="button">Cancelar</button><button class="button button-primary" id="save-record" type="submit">Guardar SIM</button></div></form></div></dialog>`;
 
   document.querySelector('#add-record').addEventListener('click', () => openRecordDialog());
   document.querySelector('#close-dialog').addEventListener('click', closeRecordDialog);
@@ -160,7 +161,7 @@ function dashboard() {
   document.querySelector('#record-dialog').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeRecordDialog(); });
   document.querySelector('#record-form').addEventListener('submit', saveRecord);
   document.querySelector('#search').addEventListener('input', renderRecordList);
-  document.querySelector('#filter-status').addEventListener('change', renderRecordList);
+  document.querySelector('#filter-availability').addEventListener('change', renderRecordList);
   document.querySelector('#logout').addEventListener('click', () => signOut(auth));
   document.querySelector('#export-csv').addEventListener('click', exportCsv);
   document.querySelector('#copy-uid')?.addEventListener('click', async () => {
@@ -178,10 +179,10 @@ function renderRecordList() {
     return;
   }
   const term = document.querySelector('#search').value.trim().toLowerCase();
-  const status = document.querySelector('#filter-status').value;
+  const availability = document.querySelector('#filter-availability').value;
   const filtered = records.filter((record) => {
     const matchesTerm = !term || record.id.toLowerCase().includes(term) || record.phone.toLowerCase().includes(term);
-    return matchesTerm && (status === 'all' || record.status === status);
+    return matchesTerm && (availability === 'all' || (record.availability || 'available') === availability);
   });
   if (!records.length) {
     container.innerHTML = `<div class="empty"><div class="empty-mark">001</div><h2>Tu inventario empieza aquí</h2><p>Registra una SIM para obtener su ID permanente. Pon el mismo ID en la etiqueta física y vuelve aquí cuando necesites localizar el número.</p></div>`;
@@ -195,7 +196,7 @@ function renderRecordList() {
     <article class="record-row">
       <span class="record-id">${escapeHtml(record.id)}</span>
       <span class="record-phone">${escapeHtml(record.phone)}</span>
-      <span class="record-state"><span class="pill ${record.status === 'active' ? 'active' : 'inactive'}">${record.status === 'active' ? 'Activa' : 'Inactiva'}</span></span>
+      <span class="record-state"><span class="pill ${((record.availability || 'available') === 'available') ? 'available' : 'busy'}">${((record.availability || 'available') === 'available') ? 'Disponible' : 'Ocupada'}</span><span class="line-status">Línea ${record.status === 'inactive' ? 'inactiva' : 'activa'}</span></span>
       <span class="record-location">${escapeHtml(record.location || 'Sin ubicación')}</span>
       <span class="row-action"><button class="button button-small" data-edit="${escapeHtml(record.id)}" type="button">Editar</button></span>
     </article>`).join('');
@@ -210,6 +211,7 @@ function openRecordDialog(record = null) {
   document.querySelector('#dialog-eyebrow').textContent = record ? `ID permanente · ${record.id}` : 'Nueva etiqueta';
   document.querySelector('#dialog-title').textContent = record ? 'Editar SIM' : 'Registrar una SIM';
   document.querySelector('#phone').value = record?.phone || '';
+  document.querySelector('#availability').value = record?.availability || 'available';
   document.querySelector('#status').value = record?.status || 'active';
   document.querySelector('#location').value = record?.location || '';
   document.querySelector('#next-id-note').textContent = record ? `El ID ${record.id} no cambiará al guardar.` : 'El ID se asigna automáticamente y no se reutiliza.';
@@ -226,6 +228,7 @@ async function saveRecord(event) {
   const formElement = event.currentTarget;
   const form = new FormData(formElement);
   const phone = String(form.get('phone') || '').trim();
+  const availability = String(form.get('availability') || 'available');
   const status = String(form.get('status') || 'active');
   const location = String(form.get('location') || '').trim();
   if (!phone) { showToast('Escribe el número de la SIM.'); return; }
@@ -235,7 +238,7 @@ async function saveRecord(event) {
   try {
     const editId = formElement.dataset.editId;
     if (editId) {
-      await updateDoc(doc(db, 'sims', editId), { phone, status, location, updatedAt: serverTimestamp() });
+      await updateDoc(doc(db, 'sims', editId), { phone, status, availability, location, updatedAt: serverTimestamp() });
       showToast(`Se actualizó la SIM ${editId}.`);
     } else {
       const sequenceRef = doc(db, 'meta', 'sequence');
@@ -246,7 +249,7 @@ async function saveRecord(event) {
         const id = String(next).padStart(3, '0');
         const recordRef = doc(db, 'sims', id);
         transaction.set(sequenceRef, { value: next, updatedAt: serverTimestamp() });
-        transaction.set(recordRef, { id, phone, status, location, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        transaction.set(recordRef, { id, phone, status, availability, location, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
         return id;
       });
       showToast(`SIM guardada con el ID ${nextRecord}. Etiqueta la tarjeta con ese mismo ID.`);
@@ -266,7 +269,7 @@ async function saveRecord(event) {
 function exportCsv() {
   if (!records.length) { showToast('No hay registros para exportar.'); return; }
   const csvValue = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
-  const rows = [['ID', 'Número', 'Estado', 'Ubicación'], ...records.map((record) => [record.id, record.phone, record.status === 'active' ? 'Activa' : 'Inactiva', record.location])];
+  const rows = [['ID', 'Número', 'Disponibilidad', 'Estado de la línea', 'Ubicación'], ...records.map((record) => [record.id, record.phone, (record.availability || 'available') === 'available' ? 'Disponible' : 'Ocupada', record.status === 'inactive' ? 'Inactiva' : 'Activa', record.location])];
   const csv = '\ufeff' + rows.map((row) => row.map(csvValue).join(',')).join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -285,10 +288,10 @@ function startRecordSubscription() {
   recordUnsubscribe = onSnapshot(recordsQuery, (snapshot) => {
     records = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
     const previousSearch = document.querySelector('#search')?.value || '';
-    const previousFilter = document.querySelector('#filter-status')?.value || 'all';
+    const previousFilter = document.querySelector('#filter-availability')?.value || 'all';
     dashboard();
     document.querySelector('#search').value = previousSearch;
-    document.querySelector('#filter-status').value = previousFilter;
+    document.querySelector('#filter-availability').value = previousFilter;
     renderRecordList();
   }, (error) => {
     if (error.code === 'permission-denied') {
