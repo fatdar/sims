@@ -158,6 +158,8 @@ function stopInactivityMonitor(clearSaved = true) {
   window.clearTimeout(inactivityTimer);
   ACTIVITY_EVENTS.forEach((name) => document.removeEventListener(name, recordActivity));
   window.removeEventListener('storage', handleActivityStorage);
+  window.removeEventListener('pagehide', persistActivityOnHide);
+  document.removeEventListener('visibilitychange', persistActivityOnHide);
   if (clearSaved && inactivityKey) {
     try { localStorage.removeItem(inactivityKey); } catch { /* localStorage puede no estar disponible */ }
   }
@@ -185,6 +187,12 @@ function recordActivity() {
     lastActivitySaveAt = now;
   }
   armInactivityTimer();
+}
+
+function persistActivityOnHide() {
+  if (!auth?.currentUser || !inactivityKey || !lastActivityAt) return;
+  try { localStorage.setItem(inactivityKey, String(lastActivityAt)); } catch { /* el timeout de la pestaña sigue activo */ }
+  lastActivitySaveAt = lastActivityAt;
 }
 
 function handleActivityStorage(event) {
@@ -235,6 +243,8 @@ function startInactivityMonitor(user) {
   }
   ACTIVITY_EVENTS.forEach((name) => document.addEventListener(name, recordActivity, { passive: true }));
   window.addEventListener('storage', handleActivityStorage);
+  window.addEventListener('pagehide', persistActivityOnHide);
+  document.addEventListener('visibilitychange', persistActivityOnHide);
   armInactivityTimer();
   return true;
 }
@@ -365,7 +375,7 @@ async function saveRecord(event) {
     closeRecordDialog();
   } catch (error) {
     const message = error.code === 'permission-denied'
-      ? 'Firebase bloqueó la escritura. Revisa que tu UID esté autorizado en firestore.rules.'
+      ? 'Firebase rechazó el cambio. Si ya ves el inventario, actualiza y publica las reglas actuales de firestore.rules: deben aceptar el campo “availability”. El UID solo se debe agregar si la lectura del inventario también está bloqueada.'
       : 'No se pudo guardar. Comprueba tu conexión y que las reglas de Firestore estén instaladas.';
     showToast(message);
   } finally {
