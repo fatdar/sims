@@ -61,6 +61,7 @@ h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.12; m
 .field input,.field select,.searchbox input { width:100%; min-height:44px; padding:10px 12px; color:var(--text); background:#111820; border:1px solid var(--line); border-radius:9px; }
 .field input::placeholder,.searchbox input::placeholder { color:#687683; }
 .form-foot { margin:17px 0 0; text-align:center; color:var(--muted); font-size:12px; }
+.auth-existing-button { display:block; width:100%; margin-top:14px; }
 .link-button { background:none; border:0; color:var(--amber-bright); font-weight:700; padding:5px; }
 .notice { padding:13px 15px; border-radius:11px; color:#d7e0e7; background:#293641; border:1px solid #42525e; font-size:13px; line-height:1.6; }
 .notice strong { color:#f5c584; }
